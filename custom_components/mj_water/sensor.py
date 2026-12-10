@@ -58,7 +58,13 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class MjWaterBaseEntity(CoordinatorEntity[MjWaterDataCoordinator]):
+class MjWaterBaseEntity(CoordinatorEntity[MjWaterDataCoordinator], SensorEntity):
+    """Base that is both a coordinator entity and a sensor entity.
+
+    ``SensorEntity`` must be in the MRO, otherwise Home Assistant treats these
+    as plain entities and never calls ``native_value`` (states stay unknown).
+    """
+
     _attr_has_entity_name = True
 
     def __init__(self, coordinator: MjWaterDataCoordinator, cons_no: str, key: str) -> None:
