@@ -22,3 +22,7 @@ Thumbs.db
 # HA local artifacts (if testing in-place)
 config/.storage/
 home-assistant.log
+
+# Downloaded diagnostics / config-entry dumps (may contain real account data)
+config_entry-*.json
+diagnostics-*.json

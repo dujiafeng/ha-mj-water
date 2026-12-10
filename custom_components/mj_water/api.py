@@ -296,6 +296,19 @@ class MjWaterApiClient:
             {"consNo": self.cons_no, "pageNo": 1, "pageSize": 30},
         )
 
+    async def get_meter_readings(self) -> Any:
+        """Per-period meter readings & usage.
+
+        ``pageNo``/``pageSize`` are required (endpoint returns code 999 without
+        them). Each record: ``ym`` / ``lastNum`` / ``thisNum`` / ``gasAmount``
+        (period usage m3) / ``lastMrDate`` / ``thisYmd`` / ``meterId``.
+        """
+        await self.ensure_login()
+        return await self._fetch(
+            "/micro/readMeter/mrInfo",
+            {"consNo": self.cons_no, "pageNo": 1, "pageSize": 24},
+        )
+
     async def _fetch(self, path: str, payload: dict) -> Any:
         resp = await self._post(path, payload)
         if (

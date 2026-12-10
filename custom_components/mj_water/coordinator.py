@@ -69,6 +69,7 @@ class MjWaterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             account = await self.api.get_account_info()
             arrearage = await self.api.get_arrearage()
             payments = await self.api.get_payment_list()
+            readings = await self.api.get_meter_readings()
         except MjWaterError as err:
             raise UpdateFailed(f"岷江水务接口错误: {err}") from err
         except Exception as err:  # noqa: BLE001
@@ -77,7 +78,9 @@ class MjWaterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         ar = arrearage if isinstance(arrearage, dict) else {}
         acc = account if isinstance(account, dict) else {}
         records = _owe_records(ar)
-        latest = records[-1] if records else {}  # list is oldest->newest by ``ny``
+        latest_bill = records[-1] if records else {}  # only present when unpaid
+        month_rows = _month_readings(readings)  # per-period meter readings
+        latest_read = month_rows[-1] if month_rows else {}
 
         snapshot: dict[str, Any] = {}
         matched: dict[str, str | None] = {}
@@ -90,17 +93,26 @@ class MjWaterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         matched["owe"] = "qfje" if ar.get("qfje") is not None else "allFee"
         snapshot["sewage_fee"] = ar.get("zwsclf")
 
-        # --- current period usage & fee (latest bill period) ---
-        snapshot["period_usage"] = _pick(latest, ["byyl"])
-        snapshot["period_fee"] = _pick(latest, ["byys", "bysf"])
-        snapshot["period_month"] = latest.get("ny")
-        matched["period_usage"] = "byyl" if latest.get("byyl") is not None else None
-        matched["period_fee"] = "byys" if latest.get("byys") is not None else None
+        # --- current period usage & fee ---
+        # Usage/reading prefer the meter history (always available, even when
+        # nothing is owed); fee prefers the unpaid bill record when present.
+        snapshot["period_usage"] = _pick(latest_read, ["gasAmount"]) or _pick(
+            latest_bill, ["byyl"]
+        )
+        snapshot["period_fee"] = _pick(latest_bill, ["byys", "bysf"])
+        snapshot["period_month"] = latest_read.get("ym") or latest_bill.get("ny")
+        matched["period_usage"] = (
+            "gasAmount" if latest_read.get("gasAmount") is not None
+            else ("byyl" if latest_bill.get("byyl") is not None else None)
+        )
+        matched["period_fee"] = "byys" if latest_bill.get("byys") is not None else None
 
         # --- meter reading ---
-        snapshot["last_reading"] = _pick(ar, ["lastNum", "thisRdNum"])
+        snapshot["last_reading"] = _pick(latest_read, ["thisNum"]) or _pick(
+            ar, ["lastNum", "thisRdNum"]
+        )
         matched["last_reading"] = (
-            "lastNum" if ar.get("lastNum") is not None else "thisRdNum"
+            "thisNum" if latest_read.get("thisNum") is not None else "thisRdNum"
         )
 
         # --- identity ---
@@ -109,15 +121,16 @@ class MjWaterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         matched["user_name"] = "userName" if acc.get("userName") else None
         matched["address"] = "gasAddress" if acc.get("gasAddress") else None
 
-        # --- payment history ---
-        history = _as_records(payments)
-        snapshot["_history_list"] = history
+        # --- history lists ---
+        snapshot["_history_list"] = _as_records(payments)
         snapshot["_owe_records"] = records
+        snapshot["_usage_history"] = month_rows
 
         snapshot["_raw"] = {
             "account": account,
             "arrearage": arrearage,
             "payments": payments,
+            "readings": readings,
         }
         snapshot["_matched"] = matched
         snapshot["cons_no"] = self.cons_no
@@ -144,6 +157,26 @@ def _owe_records(arrearage: dict[str, Any]) -> list[dict[str, Any]]:
     except Exception:  # noqa: BLE001
         pass
     return clean
+
+
+def _month_readings(readings: Any) -> list[dict[str, Any]]:
+    """Normalise ``/micro/readMeter/mrInfo`` rows, sorted oldest->newest by ``ym``.
+
+    Keeps ``ym`` / ``thisNum`` (cumulative reading) / ``gasAmount`` (period usage m3)
+    / ``lastNum`` / ``lastMrDate`` / ``thisYmd``.
+    """
+    rows = _as_records(readings) if not isinstance(readings, list) else readings
+    if not isinstance(rows, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        if isinstance(r, dict) and (r.get("ym") or r.get("thisNum") or r.get("gasAmount")):
+            out.append(r)
+    try:
+        out.sort(key=lambda r: str(r.get("ym") or ""))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 def _as_records(payload: Any) -> list[dict[str, Any]]:

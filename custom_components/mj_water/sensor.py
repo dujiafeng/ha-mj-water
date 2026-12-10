@@ -141,9 +141,14 @@ class MjWaterDebugSensor(MjWaterBaseEntity):
         data = self.coordinator.data or {}
         raw = data.get("_raw", {})
         trimmed = _truncate(json.dumps(raw, ensure_ascii=False), 3500)
+        usage = [
+            {"month": r.get("ym"), "usage": r.get("gasAmount"), "reading": r.get("thisNum")}
+            for r in (data.get("_usage_history") or [])
+        ]
         return {
             "matched_keys": data.get("_matched", {}),
             "history_count": len(data.get("_history_list") or []),
+            "usage_history": usage,
             "raw_json": trimmed,
         }
 

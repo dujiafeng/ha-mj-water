@@ -67,11 +67,11 @@
 | `balance` | 账户余额 | `arrearage.balance` | 元，可为负（表示欠） |
 | `pres_balance` | 预存余额 | `accountInfo.presBalance` | 元 |
 | `owe` | 欠费金额 | `arrearage.qfje` | 元 |
-| `period_fee` | 本期水费 | `oweFeeRecordList[-1].byys` | 元（本期应收） |
-| `period_usage` | 本期用水量 | `oweFeeRecordList[-1].byyl` | m³ |
+| `period_fee` | 本期水费 | `oweFeeRecordList[-1].byys` | 元（仅当有欠费账单时有值） |
+| `period_usage` | 本期用水量 | `mrInfo[-1].gasAmount` | m³（抄表历史，总是有值） |
 | `sewage_fee` | 污水处理费 | `arrearage.zwsclf` | 元 |
-| `period_month` | 当前账期 | `oweFeeRecordList[-1].ny` | 文本，如 `202611` |
-| `last_reading` | 最近抄表读数 | `arrearage.lastNum` | m³ |
+| `period_month` | 当前账期 | `mrInfo[-1].ym` | 文本，如 `202611` |
+| `last_reading` | 最近抄表读数 | `mrInfo[-1].thisNum` | m³（累计读数） |
 | `paid_amount` | 最近缴费金额 | `paymentInfoList[0].paymentAmount` | 元 |
 | `history_count` | 缴费记录数 | `paymentInfoList` | 条 |
 | `user_name` / `address` | 户名 / 用水地址 | `accountInfo.userName` / `gasAddress` | 文本 |
@@ -125,7 +125,7 @@
    `key` = 响应的 AES 密钥（用**我们的**公钥加密，故用我们自己的私钥解密），`data` = AES-128-ECB/PKCS7 的真实 JSON。
 
 用到的接口：`/api/sec/serverKey`、`/api/login/doLoginByPwd`、`/api/app/busyToken`、
-`/api/micro/bill/accountInfo`、`/api/micro/bill/arrearage`、`/api/waterApi/fee/paymentInfoList`。
+`/api/micro/bill/accountInfo`、`/api/micro/bill/arrearage`、`/api/micro/readMeter/mrInfo`、`/api/waterApi/fee/paymentInfoList`。
 
 ## 说明与限制
 
