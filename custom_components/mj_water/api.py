@@ -32,6 +32,7 @@ import json
 import logging
 import random
 import string
+from datetime import date, timedelta
 from typing import Any
 
 import aiohttp
@@ -288,25 +289,41 @@ class MjWaterApiClient:
         await self.ensure_login()
         return await self._fetch("/micro/bill/arrearage", {"consNo": self.cons_no})
 
-    async def get_payment_list(self) -> Any:
-        """Historical payment records."""
+    async def get_payment_list(self, months: int = 12) -> Any:
+        """Historical payment records for the last *months* months."""
         await self.ensure_login()
+        end = date.today()
+        start = _months_ago(end, months)
         return await self._fetch(
             "/waterApi/fee/paymentInfoList",
-            {"consNo": self.cons_no, "pageNo": 1, "pageSize": 30},
+            {
+                "consNo": self.cons_no,
+                "pageNo": 1,
+                "pageSize": max(months * 3, 36),
+                "startMonth": start.strftime("%Y-%m"),
+                "endMonth": end.strftime("%Y-%m"),
+            },
         )
 
-    async def get_meter_readings(self) -> Any:
-        """Per-period meter readings & usage.
+    async def get_meter_readings(self, months: int = 12) -> Any:
+        """Per-period meter readings & usage for the last *months* months.
 
         ``pageNo``/``pageSize`` are required (endpoint returns code 999 without
         them). Each record: ``ym`` / ``lastNum`` / ``thisNum`` / ``gasAmount``
         (period usage m3) / ``lastMrDate`` / ``thisYmd`` / ``meterId``.
         """
         await self.ensure_login()
+        end = date.today()
+        start = _months_ago(end, months)
         return await self._fetch(
             "/micro/readMeter/mrInfo",
-            {"consNo": self.cons_no, "pageNo": 1, "pageSize": 24},
+            {
+                "consNo": self.cons_no,
+                "pageNo": 1,
+                "pageSize": max(months * 2, 24),
+                "startYm": start.strftime("%Y-%m"),
+                "endYm": end.strftime("%Y-%m"),
+            },
         )
 
     async def _fetch(self, path: str, payload: dict) -> Any:
@@ -351,3 +368,14 @@ def _find_token(obj: Any) -> str | None:
             if found:
                 return found
     return None
+
+
+def _months_ago(ref: date, months: int) -> date:
+    """Return the date *months* months before *ref*."""
+    month = ref.month - months
+    year = ref.year
+    while month <= 0:
+        month += 12
+        year -= 1
+    day = min(ref.day, 28)  # safe: every month has at least 28 days
+    return date(year, month, day)

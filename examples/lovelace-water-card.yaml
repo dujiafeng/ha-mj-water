@@ -24,17 +24,17 @@ type: horizontal-stack
 cards:
   - type: statistic
     name: 本月用水量
-    entity: sensor.mj_water_2020xxxx_period_usage
+    entity: sensor.ke_ting_shui_fei_zhang_dan_current_period_usage
     unit_of_measurement: m³
     icon: mdi:water
   - type: statistic
     name: 本期水费
-    entity: sensor.mj_water_2020xxxx_period_fee
+    entity: sensor.ke_ting_shui_fei_zhang_dan_current_period_fee
     unit_of_measurement: 元
     icon: mdi:currency-cny
   - type: statistic
     name: 账户余额
-    entity: sensor.mj_water_2020xxxx_balance
+    entity: sensor.ke_ting_shui_fei_zhang_dan_current_balance
     unit_of_measurement: 元
     icon: mdi:wallet
     # 余额低于阈值时变红（按需调整）

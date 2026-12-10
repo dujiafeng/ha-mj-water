@@ -126,6 +126,12 @@ class MjWaterDataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         snapshot["_owe_records"] = records
         snapshot["_usage_history"] = month_rows
 
+        # --- 12-month aggregates ---
+        snapshot["usage_12m_total"] = _sum_field(month_rows, "gasAmount")
+        snapshot["paid_12m_total"] = _sum_field(snapshot["_history_list"], "paymentAmount")
+        snapshot["usage_12m_count"] = len(month_rows)
+        snapshot["paid_12m_count"] = len(snapshot["_history_list"])
+
         snapshot["_raw"] = {
             "account": account,
             "arrearage": arrearage,
@@ -205,3 +211,15 @@ def to_number(value: Any) -> float | None:
         except ValueError:
             return None
     return None
+
+
+def _sum_field(rows: list[dict[str, Any]], field: str) -> float | None:
+    """Sum a numeric field across all rows; returns None if no valid data."""
+    total = 0.0
+    found = False
+    for r in rows:
+        val = to_number(r.get(field))
+        if val is not None:
+            total += val
+            found = True
+    return total if found else None

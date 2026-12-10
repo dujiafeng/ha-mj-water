@@ -34,6 +34,8 @@ NUMERIC_SENSORS: dict[str, tuple[str, SensorDeviceClass | None, str | None, str 
     "last_reading": ("last_reading", SensorDeviceClass.WATER, UnitOfVolume.CUBIC_METERS, SensorStateClass.TOTAL_INCREASING),
     "paid_amount": ("paid_amount", SensorDeviceClass.MONETARY, "CNY", SensorStateClass.MEASUREMENT),
     "history_count": ("history_count", None, None, SensorStateClass.MEASUREMENT),
+    "usage_12m_total": ("usage_12m_total", SensorDeviceClass.WATER, UnitOfVolume.CUBIC_METERS, SensorStateClass.MEASUREMENT),
+    "paid_12m_total": ("paid_12m_total", SensorDeviceClass.MONETARY, "CNY", SensorStateClass.MEASUREMENT),
 }
 
 
@@ -53,6 +55,8 @@ async def async_setup_entry(
     entities.append(MjWaterTextSensor(coordinator, cons_no, "user_name", "user_name"))
     entities.append(MjWaterTextSensor(coordinator, cons_no, "address", "address"))
     entities.append(MjWaterTextSensor(coordinator, cons_no, "period_month", "period_month"))
+    entities.append(MjWaterUsageHistorySensor(coordinator, cons_no))
+    entities.append(MjWaterPaymentHistorySensor(coordinator, cons_no))
     entities.append(MjWaterDebugSensor(coordinator, cons_no))
 
     async_add_entities(entities)
@@ -156,6 +160,73 @@ class MjWaterDebugSensor(MjWaterBaseEntity):
             "history_count": len(data.get("_history_list") or []),
             "usage_history": usage,
             "raw_json": trimmed,
+        }
+
+
+class MjWaterUsageHistorySensor(MjWaterBaseEntity):
+    """12-month water usage history with per-month breakdown in attributes."""
+
+    _attr_translation_key = "usage_history"
+    _attr_icon = "mdi:water"
+    _attr_device_class = SensorDeviceClass.WATER
+    _attr_native_unit_of_measurement = UnitOfVolume.CUBIC_METERS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator, cons_no):
+        super().__init__(coordinator, cons_no, "usage_history")
+
+    @property
+    def native_value(self) -> float | None:
+        data = self.coordinator.data or {}
+        return to_number(data.get("usage_12m_total"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        data = self.coordinator.data or {}
+        rows = data.get("_usage_history") or []
+        monthly = [
+            {"month": r.get("ym"), "usage_m3": to_number(r.get("gasAmount")), "reading": to_number(r.get("thisNum"))}
+            for r in rows
+        ]
+        return {
+            "months_covered": len(rows),
+            "monthly_usage": monthly,
+        }
+
+
+class MjWaterPaymentHistorySensor(MjWaterBaseEntity):
+    """12-month payment history with per-record breakdown in attributes."""
+
+    _attr_translation_key = "payment_history"
+    _attr_icon = "mdi:cash-multiple"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_native_unit_of_measurement = "CNY"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator, cons_no):
+        super().__init__(coordinator, cons_no, "payment_history")
+
+    @property
+    def native_value(self) -> float | None:
+        data = self.coordinator.data or {}
+        return to_number(data.get("paid_12m_total"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        data = self.coordinator.data or {}
+        rows = data.get("_history_list") or []
+        payments = [
+            {
+                "date": r.get("paymentDateD") or r.get("paymentDate"),
+                "amount": to_number(r.get("paymentAmount")),
+                "fee_class": r.get("feeClass"),
+                "year_month": r.get("yearMonth"),
+            }
+            for r in rows
+        ]
+        return {
+            "records_count": len(rows),
+            "payments": payments,
         }
 
 

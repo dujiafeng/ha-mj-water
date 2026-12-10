@@ -72,6 +72,10 @@
       "user_name": { "name": "Account holder" },
       "address": { "name": "Service address" },
       "period_month": { "name": "Current billing period" },
+      "usage_12m_total": { "name": "12-month total usage" },
+      "paid_12m_total": { "name": "12-month total paid" },
+      "usage_history": { "name": "Monthly usage detail" },
+      "payment_history": { "name": "Payment history detail" },
       "debug": { "name": "Field match debug" }
     }
   }

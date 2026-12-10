@@ -72,6 +72,10 @@
       "user_name": { "name": "户名" },
       "address": { "name": "用水地址" },
       "period_month": { "name": "当前账期" },
+      "usage_12m_total": { "name": "近12月用水总量" },
+      "paid_12m_total": { "name": "近12月缴费总额" },
+      "usage_history": { "name": "月度用水明细" },
+      "payment_history": { "name": "缴费记录明细" },
       "debug": { "name": "字段匹配调试" }
     }
   }
