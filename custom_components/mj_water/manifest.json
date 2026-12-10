@@ -1,0 +1,12 @@
+{
+  "domain": "mj_water",
+  "name": "岷江水务 (Minjiang Water)",
+  "codeowners": ["dujiafeng"],
+  "config_flow": true,
+  "documentation": "https://github.com/dujiafeng/ha-mj-water",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/dujiafeng/ha-mj-water/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

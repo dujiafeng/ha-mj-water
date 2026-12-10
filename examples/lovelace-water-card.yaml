@@ -1,0 +1,128 @@
+# =====================================================================
+# 岷江水务 · 示例 Lovelace 卡片
+# ---------------------------------------------------------------------
+# 用法：
+#  1) 先在 HA 里确认本集成实际生成的 entity_id：
+#     「开发者工具 → 实体」搜索 “岷江水务” / “mj_water”，
+#     把下面所有 sensor.mj_water_xxxxxx_* 里的 xxxxxx 换成你的真实值
+#     （带户号，形如 sensor.mj_water_2020xxxx_period_usage）。
+#  2) 仪表盘 → 右上角 ⋮ → 编辑仪表板 → 右上角 ⋮ → 原始配置编辑器，
+#     把下面某个卡片的 yaml 复制进去即可；或用「手动 → 卡片 → 手动」粘贴。
+#
+# 说明：
+#  - 本期用水量/本期水费 = 每个抄表周期的数据（水费一般按月/双月出账）。
+#  - 想画“历史趋势曲线”，需先给这些传感器启用长期统计：
+#    「设置 → 设备与服务 → 岷江水务 → 实体」逐个点开“启用统计信息”，
+#    或见文末 recorder 配置。
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+# 方案 A：三张并排的 Statistic 卡（简洁，推荐先试）
+# ---------------------------------------------------------------------
+type: horizontal-stack
+cards:
+  - type: statistic
+    name: 本月用水量
+    entity: sensor.mj_water_2020xxxx_period_usage
+    unit_of_measurement: m³
+    icon: mdi:water
+  - type: statistic
+    name: 本期水费
+    entity: sensor.mj_water_2020xxxx_period_fee
+    unit_of_measurement: 元
+    icon: mdi:currency-cny
+  - type: statistic
+    name: 账户余额
+    entity: sensor.mj_water_2020xxxx_balance
+    unit_of_measurement: 元
+    icon: mdi:wallet
+    # 余额低于阈值时变红（按需调整）
+    color: red
+    color_thresholds:
+      - value: 0
+        color: "#e53935"
+      - value: 50
+        color: "#fb8c00"
+      - value: 200
+        color: "#43a047"
+
+
+# ---------------------------------------------------------------------
+# 方案 B：仪表盘 + 明细（信息更全，含欠费/读数/户名）
+# ---------------------------------------------------------------------
+# type: vertical-stack
+# cards:
+#   - type: heading
+#     heading: 岷江水务
+#     icon: mdi:water
+#     heading_style: subtitle
+#   - type: horizontal-stack
+#     cards:
+#       - type: gauge
+#         name: 账户余额
+#         entity: sensor.mj_water_2020xxxx_balance
+#         unit: 元
+#         min: 0
+#         max: 500
+#         severity:
+#           red: 0
+#           yellow: 100
+#           green: 300
+#       - type: gauge
+#         name: 本期用水量
+#         entity: sensor.mj_water_2020xxxx_period_usage
+#         unit: m³
+#         min: 0
+#         max: 40
+#   - type: entities
+#     title: 账单明细
+#     show_state: true
+#     entities:
+#       - entity: sensor.mj_water_2020xxxx_period_fee
+#         name: 本期水费
+#       - entity: sensor.mj_water_2020xxxx_owe
+#         name: 欠费金额
+#       - entity: sensor.mj_water_2020xxxx_last_reading
+#         name: 最近抄表读数
+#       - entity: sensor.mj_water_2020xxxx_paid_amount
+#         name: 最近缴费金额
+#       - entity: sensor.mj_water_2020xxxx_history_count
+#         name: 缴费记录数
+#       - entity: sensor.mj_water_2020xxxx_user_name
+#         name: 户名
+#       - entity: sensor.mj_water_2020xxxx_address
+#         name: 用水地址
+#   # 用水量历史趋势（需先启用该实体的“长期统计”）
+#   - type: historical-trends
+#     entity: sensor.mj_water_2020xxxx_period_usage
+#     name: 用水量趋势
+#     period: month
+
+
+# ---------------------------------------------------------------------
+# 方案 C：最省事的单卡（entities 直接列三项）
+# ---------------------------------------------------------------------
+# type: entities
+# title: 本月水费概览
+# show_state: true
+# entities:
+#   - entity: sensor.mj_water_2020xxxx_period_usage
+#     name: 本月用水量
+#   - entity: sensor.mj_water_2020xxxx_period_fee
+#     name: 本期水费
+#   - entity: sensor.mj_water_2020xxxx_balance
+#     name: 账户余额
+
+
+# ---------------------------------------------------------------------
+# 附：开启历史统计（configuration.yaml → recorder → statistics）
+# ---------------------------------------------------------------------
+# recorder:
+#   fire_on_initial: true
+#   # 让下面这些实体参与长期统计，历史趋势图才有数据
+#   entity_allowlist:
+#     - sensor.mj_water_2020xxxx_period_usage
+#     - sensor.mj_water_2020xxxx_period_fee
+#     - sensor.mj_water_2020xxxx_balance
+#     - sensor.mj_water_2020xxxx_last_reading

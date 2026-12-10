@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "岷江水务",
+        "description": "选择认证方式。推荐「账号密码登录」（插件会自动完成加密握手并登录）；若账号被风控或不便提供密码，可改用「导入浏览器 Token」兜底。",
+        "menu_options": {
+          "password": "账号密码登录（推荐）",
+          "token": "导入浏览器 Token（兜底）"
+        }
+      },
+      "password": {
+        "title": "账号密码登录",
+        "description": "填写微网厅登录手机号、密码与户号(consNo)。",
+        "data": {
+          "mobile": "手机号",
+          "password": "密码",
+          "cons_no": "户号 (consNo)",
+          "base_url": "接口地址",
+          "scan_interval": "刷新间隔（分钟）"
+        },
+        "data_description": {
+          "cons_no": "缴费页可见的客户编号/户号",
+          "base_url": "一般保持默认 https://m.cdmjwater.com"
+        }
+      },
+      "token": {
+        "title": "导入浏览器 Token",
+        "description": "在浏览器登录 m.cdmjwater.com 后按 F12 打开开发者工具，进入 Network，任选一个 /api 请求，在 Request Headers 里复制 token 的值粘贴到下方（busyToken、Cookie 可选）。无需再提供 RSA 私钥——插件会用自生成的密钥对完成加解密握手。",
+        "data": {
+          "token": "token（请求头 JWT）",
+          "cons_no": "户号 (consNo)",
+          "busy_token": "busyToken（可选）",
+          "cookie": "Cookie（可选）",
+          "base_url": "接口地址",
+          "scan_interval": "刷新间隔（分钟）"
+        },
+        "data_description": {
+          "token": "请求头 token 的值；会随有效期过期，需定期更新",
+          "cons_no": "缴费页可见的客户编号/户号"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "登录/鉴权失败：请检查手机号、密码或 token 是否正确且未过期。",
+      "cannot_connect": "无法连接或获取数据：请检查网络、户号是否正确，或 token 是否已过期。"
+    },
+    "abort": {
+      "already_configured": "该户号已配置。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "刷新间隔（分钟）"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": { "name": "账户余额" },
+      "pres_balance": { "name": "预存余额" },
+      "owe": { "name": "欠费金额" },
+      "period_fee": { "name": "本期水费" },
+      "sewage_fee": { "name": "污水处理费" },
+      "period_usage": { "name": "本期用水量" },
+      "last_reading": { "name": "最近抄表读数" },
+      "paid_amount": { "name": "最近缴费金额" },
+      "history_count": { "name": "缴费记录数" },
+      "user_name": { "name": "户名" },
+      "address": { "name": "用水地址" },
+      "period_month": { "name": "当前账期" },
+      "debug": { "name": "字段匹配调试" }
+    }
+  }
+}

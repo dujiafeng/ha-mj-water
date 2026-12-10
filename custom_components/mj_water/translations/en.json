@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Minjiang Water",
+        "description": "Choose an authentication method. \"Password login\" is recommended (the integration performs the encrypted handshake automatically). If the account is risk-controlled or you prefer not to share the password, use \"Import browser token\".",
+        "menu_options": {
+          "password": "Password login (recommended)",
+          "token": "Import browser Token (fallback)"
+        }
+      },
+      "password": {
+        "title": "Password login",
+        "description": "Enter your 微网厅 phone number, password and account number (consNo).",
+        "data": {
+          "mobile": "Mobile",
+          "password": "Password",
+          "cons_no": "Account No. (consNo)",
+          "base_url": "Base URL",
+          "scan_interval": "Scan interval (minutes)"
+        },
+        "data_description": {
+          "cons_no": "The customer / account number shown on the payment page",
+          "base_url": "Usually keep the default https://m.cdmjwater.com"
+        }
+      },
+      "token": {
+        "title": "Import browser token",
+        "description": "Log in to m.cdmjwater.com in a browser, open DevTools (F12) -> Network, pick any /api request and copy the request header token value below (busyToken / Cookie optional). No RSA private key needed - the integration completes the encrypt/decrypt handshake with its own generated key pair.",
+        "data": {
+          "token": "token (request header JWT)",
+          "cons_no": "Account No. (consNo)",
+          "busy_token": "busyToken (optional)",
+          "cookie": "Cookie (optional)",
+          "base_url": "Base URL",
+          "scan_interval": "Scan interval (minutes)"
+        },
+        "data_description": {
+          "token": "The request header token value; expires with the session and must be refreshed periodically",
+          "cons_no": "The customer / account number shown on the payment page"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login/auth failed: check the mobile, password or token, and that they are not expired.",
+      "cannot_connect": "Could not connect or fetch data: check the network, the account number, or whether the token has expired."
+    },
+    "abort": {
+      "already_configured": "This account is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Scan interval (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": { "name": "Balance" },
+      "pres_balance": { "name": "Prepaid balance" },
+      "owe": { "name": "Amount owed" },
+      "period_fee": { "name": "Current period fee" },
+      "sewage_fee": { "name": "Sewage fee" },
+      "period_usage": { "name": "Current period usage" },
+      "last_reading": { "name": "Last meter reading" },
+      "paid_amount": { "name": "Last paid amount" },
+      "history_count": { "name": "Payment records" },
+      "user_name": { "name": "Account holder" },
+      "address": { "name": "Service address" },
+      "period_month": { "name": "Current billing period" },
+      "debug": { "name": "Field match debug" }
+    }
+  }
+}
